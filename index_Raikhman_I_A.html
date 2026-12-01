@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Vue.js: цвет, шрифт, HEX-код и светофор (вариант 14)</title>
+</head>
+<body>
+  <script src="vue.global.js"></script>
+
+  <h1>Vue.js 3: четыре задания (вариант 14, Райхман И. А.)</h1>
+  <p>
+    <a href="#s1">1. Цвет (v-bind)</a> |
+    <a href="#s2">2. Шрифт (v-on)</a> |
+    <a href="#s3">3. HEX-код (v-model)</a> |
+    <a href="#s4">4. Светофор (v-if)</a>
+  </p>
+
+  <!-- ============ 1. v-bind ============ -->
+  <hr>
+  <div id="s1">
+    <h2>1. Выбор цвета (v-bind)</h2>
+    <p>Выберите цвет в поле или нажмите кнопку: блок рядом окрасится в тот же цвет.</p>
+    <input type="color" :value="hex" @input="hex = $event.target.value">
+    <div :style="box_style"></div>
+    <p>Текущий HEX-код: <b>{{ hex }}</b></p>
+    <button @click="hex = '#ff0000'">красный</button>
+    <button @click="hex = '#00aa00'">зелёный</button>
+    <button @click="hex = '#0000ff'">синий</button>
+  </div>
+
+  <!-- ============ 2. v-on ============ -->
+  <hr>
+  <div id="s2">
+    <h2>2. Шрифт (v-on)</h2>
+    <p>Каждая кнопка по кругу меняет одну настройку шрифта.</p>
+    <p><font :face="face" :size="size" :color="color">Съешь ещё этих мягких французских булок.</font></p>
+    <button @click="next_face">Шрифт</button>
+    <button @click="next_size">Размер</button>
+    <button @click="next_color">Цвет</button>
+    <p>Сейчас: {{ face }}, размер {{ size }}, цвет {{ color_ru }}.</p>
+  </div>
+
+  <!-- ============ 3. v-model ============ -->
+  <hr>
+  <div id="s3">
+    <h2>3. HEX-код цвета (v-model)</h2>
+    <p>Введите код вида #ff0000. Если код неверный, у блока появится красная рамка.</p>
+    <input type="text" v-model="code" maxlength="9">
+    <p>{{ status }}</p>
+    <div :style="swatch"></div>
+  </div>
+
+  <!-- ============ 4. v-if ============ -->
+  <hr>
+  <div id="s4">
+    <h2>4. Светофор (v-if)</h2>
+    <p>Выберите режим. Рядом с красным и зелёным сигналами показан отсчёт в секундах.</p>
+    <table cellpadding="6"><tr>
+      <td align="center">{{ red_on ? left : '–' }}</td>
+      <td>
+        <div style="background-color: #222222; padding: 8px; width: 60px;">
+          <div :style="lamp('red', red_on)"></div>
+          <div :style="lamp('gold', yellow_on)"></div>
+          <div :style="lamp('limegreen', green_on)"></div>
+        </div>
+      </td>
+      <td align="center">{{ green_on ? left : '–' }}</td>
+      <td>
+        <label><input type="radio" value="on" v-model="mode"> включён</label><br>
+        <label><input type="radio" value="pause" v-model="mode"> приостановлен</label><br>
+        <label><input type="radio" value="off" v-model="mode"> выключен</label>
+      </td>
+    </tr></table>
+
+    <template v-if="mode === 'on'"><p>Светофор работает, горит {{ phase_ru }}.</p></template>
+    <template v-if="mode === 'pause'"><p>Светофор приостановлен: мигает жёлтый.</p></template>
+    <template v-if="mode === 'off'"><p>Светофор выключен.</p></template>
+
+    <label><input type="checkbox" v-model="show_settings"> Показать настройки</label>
+    <template v-if="show_settings">
+      <p>Зелёный, с: <input type="number" min="1" v-model.number="green_t" style="width: 60px;"><br>
+         Красный, с: <input type="number" min="1" v-model.number="red_t" style="width: 60px;"><br>
+         Мигание жёлтого, мс: <input type="number" min="100" step="100" v-model.number="blink_ms" style="width: 70px;"><br>
+         Жёлтый: {{ yellow_t }} с (фиксированное время)</p>
+    </template>
+  </div>
+
+  <script>
+    const { createApp, ref, computed, watch } = Vue
+
+    // ---------- 1. v-bind ----------
+    createApp({
+      setup() {
+        const hex = ref('#2f6690')
+        const box_style = computed(() => ({ backgroundColor: hex.value, width: '100px', height: '60px', border: '1px solid black' }))
+        return { hex, box_style }
+      }
+    }).mount('#s1')
+
+    // ---------- 2. v-on ----------
+    // font – устаревший, но разрешённый заданием тег: сообщаем Vue, что это обычный элемент HTML
+    const app2 = createApp({
+      setup() {
+        const faces = ['Courier New', 'Book Antiqua', 'Tahoma']
+        const colors = ['red', 'green', 'blue']
+        const colors_ru = ['красный', 'зелёный', 'синий']
+        const i_face = ref(0), size = ref(3), i_color = ref(0)
+        const face = computed(() => faces[i_face.value])
+        const color = computed(() => colors[i_color.value])
+        const color_ru = computed(() => colors_ru[i_color.value])
+        function next_face() { i_face.value = (i_face.value + 1) % faces.length }
+        function next_size() { size.value = size.value % 6 + 1 }
+        function next_color() { i_color.value = (i_color.value + 1) % colors.length }
+        return { face, size, color, color_ru, next_face, next_size, next_color }
+      }
+    })
+    app2.config.compilerOptions.isCustomElement = tag => tag === 'font'
+    app2.mount('#s2')
+
+    // ---------- 3. v-model ----------
+    createApp({
+      setup() {
+        const code = ref('#ff0000')
+        const valid = computed(() => /^#[0-9a-fA-F]{6}$/.test(code.value))
+        const status = computed(() => valid.value ? 'Код верный' : 'Код неверный (красная рамка)')
+        const swatch = computed(() => ({
+          width: '200px', height: '200px', backgroundColor: code.value,
+          border: valid.value ? '1px solid gray' : '4px solid red'
+        }))
+        return { code, status, swatch }
+      }
+    }).mount('#s3')
+
+    // ---------- 4. v-if ----------
+    createApp({
+      setup() {
+        const mode = ref('on')           // on / pause / off
+        const phase = ref('green')       // green / yellow / red
+        const left = ref(10)
+        const green_t = ref(10), red_t = ref(8), blink_ms = ref(500)
+        const yellow_t = 3
+        const show_settings = ref(false)
+        const blink_on = ref(true)
+        let tick = null, blink = null
+
+        const ok = (v, d) => (Number(v) >= 1 ? Math.floor(Number(v)) : d)
+        function stop_all() { clearInterval(tick); clearInterval(blink) }
+        function step() {
+          left.value--
+          if (left.value > 0) return
+          if (phase.value === 'green') { phase.value = 'yellow'; left.value = yellow_t }
+          else if (phase.value === 'yellow') { phase.value = 'red'; left.value = ok(red_t.value, 8) }
+          else { phase.value = 'green'; left.value = ok(green_t.value, 10) }
+        }
+        function start_blink() {
+          clearInterval(blink)
+          blink = setInterval(() => { blink_on.value = !blink_on.value }, Math.max(100, Number(blink_ms.value) || 500))
+        }
+        watch(mode, (m) => {
+          stop_all()
+          if (m === 'on') { phase.value = 'green'; left.value = ok(green_t.value, 10); tick = setInterval(step, 1000) }
+          if (m === 'pause') { blink_on.value = true; start_blink() }
+        }, { immediate: true })
+        watch(blink_ms, () => { if (mode.value === 'pause') start_blink() })
+
+        const red_on = computed(() => mode.value === 'on' && phase.value === 'red')
+        const green_on = computed(() => mode.value === 'on' && phase.value === 'green')
+        const yellow_on = computed(() => (mode.value === 'on' && phase.value === 'yellow') || (mode.value === 'pause' && blink_on.value))
+        const phase_ru = computed(() => ({ green: 'зелёный', yellow: 'жёлтый', red: 'красный' })[phase.value])
+        const lamp = (c, on) => ({ width: '40px', height: '40px', borderRadius: '20px', margin: '6px auto', backgroundColor: on ? c : 'dimgray' })
+        return { mode, phase_ru, left, green_t, red_t, blink_ms, yellow_t, show_settings, red_on, green_on, yellow_on, lamp }
+      }
+    }).mount('#s4')
+  </script>
+</body>
+</html>
