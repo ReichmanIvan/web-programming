@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Задание 03, вариант 14. Параметрическая подстановка (v-bind)</title>
+</head>
+<body style="font-family: Arial, sans-serif; margin: 20px;">
+  <script src="vue.global.js"></script>
+
+  <p>Задание 03, вариант 14 (Райхман И. А.):
+    <b>1. v-bind</b> |
+    <a href="index02_Raikhman_I_A.html">2. v-on</a> |
+    <a href="index03_Raikhman_I_A.html">3. v-model</a> |
+    <a href="index04_Raikhman_I_A.html">4. v-if</a></p>
+  <hr>
+
+  <!-- Параметрическая подстановка: значение поля, цвет блока и текст берутся из переменной hex -->
+  <div id="app">
+    <h2>1. Поле выбора цвета (v-bind)</h2>
+    <p>Выберите цвет в палитре: поле, блок рядом и HEX-код ниже меняются вместе.</p>
+    <div>
+      <input type="color" :value="hex" :style="field_style" @input="pick">
+      <div :style="box_style"></div>
+    </div>
+    <p>Текущий HEX-код: <b>{{ hex }}</b></p>
+  </div>
+
+  <script>
+    const { createApp, ref, computed } = Vue
+
+    createApp({
+      setup() {
+        const hex = ref('#2f6690')                 // значение поля в формате HEX: его подставляют :value, :style и {{ }}
+        const field_style = ref('width: 80px; height: 40px; vertical-align: middle;')
+        const box_style = computed(() => ({        // блок рядом: фон совпадает со значением поля
+          backgroundColor: hex.value,
+          display: 'inline-block', verticalAlign: 'middle', marginLeft: '12px',
+          width: '120px', height: '60px', border: '1px solid black'
+        }))
+        function pick(e) { hex.value = e.target.value }   // событие input палитры: новый цвет записывается в hex
+        return { hex, field_style, box_style, pick }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>

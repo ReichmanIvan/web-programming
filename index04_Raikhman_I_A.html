@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Задание 03, вариант 14. Условная отрисовка (v-if)</title>
+</head>
+<body style="font-family: Arial, sans-serif; margin: 20px;">
+  <script src="vue.global.js"></script>
+
+  <p>Задание 03, вариант 14 (Райхман И. А.):
+    <a href="index01_Raikhman_I_A.html">1. v-bind</a> |
+    <a href="index02_Raikhman_I_A.html">2. v-on</a> |
+    <a href="index03_Raikhman_I_A.html">3. v-model</a> |
+    <b>4. v-if</b></p>
+  <hr>
+
+  <div id="app">
+    <h2>4. Автомобильный светофор (v-if)</h2>
+    <p>Выберите режим. Рядом с красным и зелёным сигналами – окна обратного отсчёта до переключения.</p>
+    <p>
+      <label><input type="radio" value="on" v-model="mode"> включён</label>
+      <label><input type="radio" value="pause" v-model="mode"> приостановлен</label>
+      <label><input type="radio" value="off" v-model="mode"> выключен</label>
+    </p>
+
+    <table cellpadding="4" style="background-color: #222222;">
+      <tr>
+        <td>
+          <template v-if="red_on"><div :style="lamp('red')"></div></template>
+          <template v-else><div :style="lamp('dimgray')"></div></template>
+        </td>
+        <td :style="window_style">
+          <template v-if="red_on">{{ left }}</template>
+          <template v-else>–</template>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <template v-if="yellow_on"><div :style="lamp('gold')"></div></template>
+          <template v-else><div :style="lamp('dimgray')"></div></template>
+        </td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>
+          <template v-if="green_on"><div :style="lamp('limegreen')"></div></template>
+          <template v-else><div :style="lamp('dimgray')"></div></template>
+        </td>
+        <td :style="window_style">
+          <template v-if="green_on">{{ left }}</template>
+          <template v-else>–</template>
+        </td>
+      </tr>
+    </table>
+
+    <template v-if="mode === 'on'"><p>Светофор работает, горит {{ phase_ru }} сигнал.</p></template>
+    <template v-else-if="mode === 'pause'"><p>Светофор приостановлен: мигает жёлтый сигнал.</p></template>
+    <template v-else><p>Светофор выключен, все сигналы погашены.</p></template>
+
+    <label><input type="checkbox" v-model="show_settings"> Показать настройки</label>
+    <template v-if="show_settings">
+      <p>Время зелёного, с: <input type="number" min="1" v-model.number="green_t" style="width: 60px;"><br>
+         Время красного, с: <input type="number" min="1" v-model.number="red_t" style="width: 60px;"><br>
+         Период мерцания жёлтого при приостановке, мс:
+         <input type="number" min="100" step="100" v-model.number="blink_ms" style="width: 70px;"><br>
+         Время жёлтого: {{ yellow_t }} с (фиксированное)</p>
+    </template>
+  </div>
+
+  <script>
+    const { createApp, ref, computed } = Vue
+
+    createApp({
+      setup() {
+        const mode = ref('on')                 // on / pause / off – радиокнопки
+        const show_settings = ref(false)       // галочка «Показать настройки»
+        const green_t = ref(10), red_t = ref(8), blink_ms = ref(500)
+        const yellow_t = 3                     // фиксированное время жёлтого, с
+        const run_ms = ref(0)                  // сколько светофор проработал в режиме «включён», мс
+        const pause_ms = ref(0)                // сколько длится приостановка, мс
+        const TICK = 100
+
+        // единственный такт времени: только увеличивает счётчики, всё остальное вычисляется
+        setInterval(() => {
+          if (mode.value === 'on') run_ms.value += TICK
+          else if (mode.value === 'pause') pause_ms.value += TICK
+          else { run_ms.value = 0; pause_ms.value = 0 }      // «выключен»: следующий запуск – с зелёного
+        }, TICK)
+
+        const g = computed(() => Math.max(1, Math.floor(Number(green_t.value) || 10)))
+        const r = computed(() => Math.max(1, Math.floor(Number(red_t.value) || 8)))
+        const b = computed(() => Math.max(100, Number(blink_ms.value) || 500))
+        const cycle = computed(() => g.value + yellow_t + r.value)
+        const pos = computed(() => (run_ms.value % (cycle.value * 1000)) / 1000)   // секунда внутри цикла
+        const phase = computed(() => pos.value < g.value ? 'green'
+          : pos.value < g.value + yellow_t ? 'yellow' : 'red')
+        const left = computed(() => Math.ceil((phase.value === 'green' ? g.value
+          : phase.value === 'yellow' ? g.value + yellow_t : cycle.value) - pos.value))
+        const blink_on = computed(() => Math.floor(pause_ms.value / b.value) % 2 === 0)
+
+        const red_on = computed(() => mode.value === 'on' && phase.value === 'red')
+        const green_on = computed(() => mode.value === 'on' && phase.value === 'green')
+        const yellow_on = computed(() => (mode.value === 'on' && phase.value === 'yellow')
+          || (mode.value === 'pause' && blink_on.value))
+        const phase_ru = computed(() => ({ green: 'зелёный', yellow: 'жёлтый', red: 'красный' })[phase.value])
+        const lamp = (c) => ({ width: '40px', height: '40px', borderRadius: '20px', margin: '4px', backgroundColor: c })
+        const window_style = { width: '40px', textAlign: 'center', color: 'white', fontSize: '20px' }
+
+        return { mode, show_settings, green_t, red_t, blink_ms, yellow_t, left, phase_ru,
+                 red_on, yellow_on, green_on, lamp, window_style }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>
