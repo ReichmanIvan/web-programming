@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Вариант 14 — витки жизненного цикла</title>
+  <style>
+    body { font: 16px Arial; margin: 24px; }
+    [v-cloak] { display: none; }
+    button { font: inherit; cursor: pointer; }
+    .control { display: block; width: 300px; margin: 8px 0;
+      box-sizing: border-box; }
+    li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <h1>4.1. Измерение высоты элементов</h1>
+    <button @click="visible = !visible">
+      {{ visible ? 'Удалить список' : 'Показать список' }}
+    </button>
+    <height-list v-if="visible"></height-list>
+  </div>
+  <script type="text/x-template" id="list-template">
+    <section>
+      <p>Нажмите на элемент, чтобы изменить его высоту.</p>
+      <button v-for="(item, i) in items" :key="i" ref="controls"
+        class="control" :style="{ height: item.height + 'px' }"
+        @click="toggleHeight(i)">
+        Элемент {{ i + 1 }}
+      </button>
+      <h2>Измеренные высоты</h2>
+      <ol>
+        <li v-for="(height, i) in heights" :key="i">
+          {{ height }} px
+        </li>
+      </ol>
+      <p>Суммарная высота элементов: {{ totalHeight }} px</p>
+    </section>
+  </script>
+  <script src="vue.min.js"></script>
+  <script>
+    Vue.component('height-list', {
+      template: '#list-template',
+      data() {
+        return {
+          items: [{ height: 40 }, { height: 65 }, { height: 90 }],
+          heights: []
+        };
+      },
+      computed: {
+        totalHeight() {
+          return this.heights.reduce((sum, h) => sum + h, 0);
+        }
+      },
+      beforeCreate() { console.log('beforeCreate'); },
+      created() { console.log('created'); },
+      beforeMount() { console.log('beforeMount'); },
+      mounted() {
+        console.log('mounted');
+        this.$nextTick(this.measure);
+      },
+      beforeUpdate() { console.log('beforeUpdate'); },
+      updated() {
+        console.log('updated');
+        this.$nextTick(this.measure);
+      },
+      beforeDestroy() { console.log('beforeDestroy'); },
+      destroyed() { console.log('destroyed'); },
+      methods: {
+        toggleHeight(i) {
+          const item = this.items[i];
+          item.height = item.height === 120 ? 40 + 25 * i : 120;
+        },
+        measure() {
+          const values = (this.$refs.controls || []).map(el =>
+            el.getBoundingClientRect().height);
+          if (values.length !== this.heights.length ||
+              values.some((h, i) => h !== this.heights[i])) {
+            this.heights = values;
+          }
+        }
+      }
+    });
+    new Vue({ el: '#app', data: { visible: true } });
+  </script>
+</body>
+</html>
