@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Задание 03, вариант 14. Методы и события (v-on)</title>
+</head>
+<body style="font-family: Arial, sans-serif; margin: 20px;">
+  <script src="vue.global.js"></script>
+
+  <p>Задание 03, вариант 14 (Райхман И. А.):
+    <a href="index01_Raikhman_I_A.html">1. v-bind</a> |
+    <b>2. v-on</b> |
+    <a href="index03_Raikhman_I_A.html">3. v-model</a> |
+    <a href="index04_Raikhman_I_A.html">4. v-if</a></p>
+  <hr>
+
+  <div id="app">
+    <h2>2. Настройка шрифта (v-on)</h2>
+    <p>Каждая кнопка по кругу меняет свою и только свою настройку тега font.</p>
+    <p><font :face="face" :size="size" :color="color">Съешь ещё этих мягких французских булок.</font></p>
+    <button @click="next_face">Шрифт</button>
+    <button @click="next_size">Размер</button>
+    <button @click="next_color">Цвет</button>
+    <p>Сейчас: {{ face }}, размер {{ size }}, цвет {{ color_ru }}.</p>
+  </div>
+
+  <script>
+    const { createApp, ref, computed } = Vue
+
+    const app = createApp({
+      setup() {
+        const faces = ['Courier New', 'Book Antiqua', 'Tahoma']
+        const colors = ['red', 'green', 'blue']          // перечислимые цветовые константы
+        const colors_ru = ['красный', 'зелёный', 'синий']
+        const i_face = ref(0), size = ref(3), i_color = ref(0)
+        const face = computed(() => faces[i_face.value])
+        const color = computed(() => colors[i_color.value])
+        const color_ru = computed(() => colors_ru[i_color.value])
+        // обработчики событий click: каждый меняет одну настройку по кругу
+        function next_face() { i_face.value = (i_face.value + 1) % faces.length }
+        function next_size() { size.value = size.value % 6 + 1 }
+        function next_color() { i_color.value = (i_color.value + 1) % colors.length }
+        return { face, size, color, color_ru, next_face, next_size, next_color }
+      }
+    })
+    // font – устаревший, но заданный в варианте тег: Vue должен считать его обычным элементом HTML
+    app.config.compilerOptions.isCustomElement = tag => tag === 'font'
+    app.mount('#app')
+  </script>
+</body>
+</html>

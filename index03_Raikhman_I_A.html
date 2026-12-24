@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Задание 03, вариант 14. Параметрическая связка (v-model)</title>
+</head>
+<body style="font-family: Arial, sans-serif; margin: 20px;">
+  <script src="vue.global.js"></script>
+
+  <p>Задание 03, вариант 14 (Райхман И. А.):
+    <a href="index01_Raikhman_I_A.html">1. v-bind</a> |
+    <a href="index02_Raikhman_I_A.html">2. v-on</a> |
+    <b>3. v-model</b> |
+    <a href="index04_Raikhman_I_A.html">4. v-if</a></p>
+  <hr>
+
+  <div id="app">
+    <h2>3. HEX-код цвета (v-model)</h2>
+    <p>Введите код вида #ff0000: «#» и шесть цифр 0–9, a–f (всего 7 символов).
+       Блок окрашивается в этот цвет; при неверном коде он белый и с красной рамкой.</p>
+    <input type="text" v-model="code" maxlength="9" style="width: 120px;">
+    <p>{{ status }}</p>
+    <div :style="swatch"></div>
+  </div>
+
+  <script>
+    const { createApp, ref, computed } = Vue
+
+    createApp({
+      setup() {
+        const code = ref('#ff0000')                       // связан с полем через v-model
+        // код верный: ровно 7 символов, первый – «#», остальные – шестнадцатеричные цифры
+        const valid = computed(() => /^#[0-9a-fA-F]{6}$/.test(code.value))
+        const status = computed(() => valid.value
+          ? 'Код верный: фон блока ' + code.value.toLowerCase()
+          : 'Код неверный: нужно 7 символов, «#» и шесть цифр 0–9, a–f')
+        const swatch = computed(() => ({
+          width: '200px', height: '200px',
+          backgroundColor: valid.value ? code.value : '#ffffff',
+          border: valid.value ? '1px solid gray' : '4px solid red'
+        }))
+        return { code, status, swatch }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>
