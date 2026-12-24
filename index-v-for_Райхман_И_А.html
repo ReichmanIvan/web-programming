@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Вариант 14 — координатная ось</title>
+  <style>
+    body { font: 16px Arial; margin: 24px; }
+    [v-cloak] { display: none; }
+    label { display: block; margin: 10px 0; }
+    input[type=number] { width: 100px; }
+    svg { display: block; border: 1px solid #444; }
+    line { stroke: black; stroke-width: 1.5; }
+    text { font: 14px Arial; }
+  </style>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <h1>4.2. Вертикальная координатная ось</h1>
+    <label>Шаг основных засечек: {{ step }} px
+      <input type="range" min="40" max="100" step="10"
+        v-model.number="step">
+    </label>
+    <label>Начало диапазона:
+      <input type="number" step="any" v-model.number="start">
+    </label>
+    <label>Конец диапазона:
+      <input type="number" step="any" v-model.number="end">
+    </label>
+    <label>
+      <input type="checkbox" v-model="down">
+      Положительное направление сверху вниз
+    </label>
+
+    <svg width="540" height="960" viewBox="0 0 540 960">
+      <line x1="50" y1="50" x2="50" y2="910"/>
+      <line x1="50" :y1="tip" x2="42" :y2="arrowBase"/>
+      <line x1="50" :y1="tip" x2="58" :y2="arrowBase"/>
+
+      <line v-for="(tick, i) in ticks" :key="'main'+i"
+        x1="42" :y1="tick.y" x2="58" :y2="tick.y"/>
+      <line v-for="(y, i) in minorTicks" :key="'minor'+i"
+        x1="46" :y1="y" x2="54" :y2="y"/>
+      <text v-for="(tick, i) in ticks" :key="'label'+i"
+        x="64" :y="tick.y + 15">{{ tick.label }}</text>
+    </svg>
+  </div>
+  <script src="vue.min.js"></script>
+  <script>
+    new Vue({
+      el: '#app',
+      data: { step: 80, start: 0, end: 10, down: false },
+      computed: {
+        tip() { return this.down ? 910 : 50; },
+        arrowBase() { return this.down ? 896 : 64; },
+        intervals() { return Math.floor(820 / this.step); },
+        ticks() {
+          return Array.from({ length: this.intervals + 1 }, (_, i) => {
+            const y = this.down ? 70 + i * this.step
+                                : 890 - i * this.step;
+            const a = Number(this.start);
+            const b = Number(this.end);
+            const value = a + (b - a) * i / this.intervals;
+            const label = i === 0 ? a : i === this.intervals ? b
+                          : Number(value.toPrecision(12));
+            return { y, label };
+          });
+        },
+        minorTicks() {
+          return this.ticks.slice(0, -1).map((tick, i) =>
+            (tick.y + this.ticks[i + 1].y) / 2);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

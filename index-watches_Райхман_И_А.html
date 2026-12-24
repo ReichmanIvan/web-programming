@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Вариант 14 — пропорции SVG 3:4</title>
+  <style>
+    body { font: 16px Arial; margin: 24px; }
+    [v-cloak] { display: none; }
+    label { display: block; margin: 10px 0; }
+    input { width: 120px; }
+    svg { display: block; border: 2px solid #444; }
+  </style>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <h1>4.3. Пропорции SVG 3:4</h1>
+    <label>Ширина (px):
+      <input type="number" min="1" step="any" v-model.number="width">
+    </label>
+    <label>Высота (px):
+      <input type="number" min="1" step="any" v-model.number="height">
+    </label>
+    <svg :width="width" :height="height"
+      aria-label="Обрамлённая область SVG"></svg>
+  </div>
+  <script src="vue.min.js"></script>
+  <script>
+    new Vue({
+      el: '#app',
+      data: { width: 300, height: 400, lastK: 100 },
+      watch: {
+        width(value) { this.fit(value, 3); },
+        height(value) { this.fit(value, 4); }
+      },
+      methods: {
+        fit(value, divisor) {
+          const n = Number(value);
+          let k = this.lastK;
+          if (value !== '' && Number.isFinite(n)) {
+            const nearest = Math.max(1, Math.round(n / divisor));
+            if (Number.isSafeInteger(4 * nearest)) k = nearest;
+          }
+          this.lastK = k;
+          if (this.width !== 3 * k) this.width = 3 * k;
+          if (this.height !== 4 * k) this.height = 4 * k;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
